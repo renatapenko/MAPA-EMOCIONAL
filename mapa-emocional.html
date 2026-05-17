@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Mapa Emocional</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#FAF6F0;--w:#FFFFFF;--t:#111110;--t2:#3A3834;--t3:#7A7468;--acc:#8C4A28;--g:#DDD8D0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--t);font-family:'Jost',sans-serif;font-weight:300;line-height:1.9;overflow-x:hidden}
+.screen{display:none;min-height:100vh;flex-direction:column;align-items:center;justify-content:center}
+.screen.on{display:flex}
+#sOpen{text-align:center;padding:80px 28px;background:var(--bg)}
+.oln{display:block;font-family:'Cormorant Garamond',serif;font-size:clamp(18px,3.5vw,30px);font-weight:300;color:var(--t2);line-height:1.7;margin-bottom:6px;opacity:0;transform:translateY(16px);transition:opacity 1s ease,transform 1s ease}
+.oln.vis{opacity:1;transform:none}
+.oln.acc{color:var(--acc)}
+.oln.gd{font-size:clamp(22px,4.5vw,40px);color:var(--t);margin:20px 0}
+.obtn{margin-top:56px;background:transparent;border:1px solid var(--acc);color:var(--acc);cursor:pointer;padding:14px 44px;border-radius:2px;font-family:'Jost',sans-serif;font-size:11px;font-weight:500;letter-spacing:3px;text-transform:uppercase;transition:all .3s;opacity:0}
+.obtn.vis{opacity:1}
+.obtn:hover{background:var(--acc);color:var(--bg)}
+.trans{text-align:center;padding:80px 28px;max-width:560px}
+.trans-txt{font-family:'Cormorant Garamond',serif;font-size:clamp(20px,3.5vw,30px);font-weight:300;font-style:italic;color:var(--t2);line-height:1.7;margin-bottom:40px}
+.trans-btn{background:transparent;border:1px solid var(--g);color:var(--t3);cursor:pointer;padding:12px 36px;border-radius:2px;font-family:'Jost',sans-serif;font-size:10px;font-weight:500;letter-spacing:3px;text-transform:uppercase;transition:all .3s}
+.trans-btn:hover{border-color:var(--acc);color:var(--acc)}
+#sEtapa{min-height:100vh;display:none;flex-direction:column;width:100%}
+#sEtapa.on{display:flex}
+.eprog{height:2px;background:var(--g);width:100%;flex-shrink:0}
+.eprog-f{height:100%;background:var(--acc);transition:width .6s ease;width:0}
+.ebody{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:60px 28px;max-width:740px;margin:0 auto;width:100%}
+.enum{font-size:10px;letter-spacing:4px;text-transform:uppercase;color:var(--t3);margin-bottom:14px}
+.eh{font-family:'Cormorant Garamond',serif;font-size:clamp(22px,4vw,38px);font-weight:300;color:var(--t);line-height:1.2;margin-bottom:10px;text-align:center}
+.esub{font-family:'Cormorant Garamond',serif;font-size:clamp(14px,2vw,18px);font-style:italic;color:var(--t3);text-align:center;margin-bottom:36px;line-height:1.6;max-width:520px}
+.ops{display:flex;flex-direction:column;gap:7px;width:100%;margin-bottom:32px}
+.op{display:flex;align-items:flex-start;gap:14px;padding:13px 16px;border:1px solid var(--g);border-radius:3px;cursor:pointer;transition:all .22s}
+.op:hover{border-color:var(--t3)}
+.op.sel{border-color:var(--acc);background:rgba(140,74,40,.06)}
+.opb{width:18px;height:18px;border:1px solid var(--t3);border-radius:2px;flex-shrink:0;margin-top:2px;display:flex;align-items:center;justify-content:center;transition:all .22s;font-size:11px;color:transparent}
+.op.sel .opb{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+.opt{font-size:14px;color:var(--t2);line-height:1.6}
+.op.sel .opt{color:var(--t)}
+.enav{display:flex;align-items:center;justify-content:space-between;width:100%}
+.einfo{font-size:11px;color:var(--t3)}
+.enxt{background:transparent;border:1px solid var(--acc);color:var(--acc);cursor:pointer;padding:11px 32px;border-radius:2px;font-family:'Jost',sans-serif;font-size:10px;font-weight:500;letter-spacing:3px;text-transform:uppercase;transition:all .3s}
+.enxt:hover{background:var(--acc);color:var(--bg)}
+.ebk{background:transparent;border:1px solid var(--g);color:var(--t3);cursor:pointer;padding:11px 24px;border-radius:2px;font-family:'Jost',sans-serif;font-size:10px;font-weight:500;letter-spacing:2px;text-transform:uppercase;transition:all .3s}
+.ebk:hover{border-color:var(--t3);color:var(--t2)}
+#sCap{padding:80px 28px;width:100%;max-width:520px;text-align:center}
+.caph{font-family:'Cormorant Garamond',serif;font-size:clamp(28px,5vw,48px);font-weight:300;line-height:1.1;margin-bottom:10px}
+.caph em{font-style:italic;color:var(--acc)}
+.caps{font-family:'Cormorant Garamond',serif;font-size:clamp(15px,2.2vw,20px);font-style:italic;color:var(--t3);margin-bottom:40px;line-height:1.6}
+.campo{width:100%;background:transparent;border:none;border-bottom:1px solid var(--g);color:var(--t);font-family:'Jost',sans-serif;font-size:15px;font-weight:300;padding:14px 0;margin-bottom:28px;outline:none;transition:border-color .3s}
+.campo:focus{border-color:var(--acc)}
+.campo::placeholder{color:var(--t3)}
+.capbtn{width:100%;background:var(--acc);color:var(--bg);border:none;cursor:pointer;padding:15px;border-radius:2px;font-family:'Jost',sans-serif;font-size:11px;font-weight:500;letter-spacing:3px;text-transform:uppercase;transition:all .3s;margin-top:6px}
+.capbtn:hover{background:var(--t)}
+#sRel{background:var(--bg);display:none;flex-direction:column}
+#sRel.on{display:flex}
+.rh{text-align:center;padding:100px 28px 80px;border-bottom:1px solid var(--g)}
+.rtag{font-size:10px;letter-spacing:5px;text-transform:uppercase;color:var(--t3);margin-bottom:26px}
+.rhh{font-family:'Cormorant Garamond',serif;font-size:clamp(36px,7vw,72px);font-weight:300;line-height:.95;margin-bottom:18px}
+.rhh em{font-style:italic;color:var(--acc)}
+.rnome{font-size:13px;color:var(--t3);letter-spacing:2px}
+.rbody{max-width:640px;margin:0 auto;padding:80px 28px 100px}
+.rbloco{margin-bottom:60px}
+.rbtag{font-size:9px;letter-spacing:4px;text-transform:uppercase;color:var(--acc);margin-bottom:18px}
+.rbh{font-family:'Cormorant Garamond',serif;font-size:clamp(20px,3vw,28px);font-weight:300;color:var(--t);margin-bottom:22px;line-height:1.3}
+.rbh em{font-style:italic;color:var(--acc)}
+.rp{font-size:15px;color:var(--t2);line-height:2;margin-bottom:16px}
+.rp:last-child{margin-bottom:0}
+.rp strong{color:var(--t);font-weight:400}
+.rq{border-left:2px solid var(--acc);padding:18px 22px;margin:28px 0;font-family:'Cormorant Garamond',serif;font-size:clamp(17px,2.5vw,22px);font-style:italic;color:var(--t);line-height:1.65}
+.rdiv{border-top:1px solid var(--g);margin:60px 0}
+.rresp{text-align:center;padding:20px 0 36px;font-family:'Cormorant Garamond',serif;font-size:clamp(18px,3vw,26px);font-style:italic;color:var(--t3);line-height:1.75}
+.rft{text-align:center;padding:60px 28px;border-top:1px solid var(--g)}
+.rfth{font-family:'Cormorant Garamond',serif;font-size:clamp(22px,3.5vw,34px);font-weight:300;margin-bottom:10px}
+.rfth em{font-style:italic;color:var(--acc)}
+.rfts{font-size:13px;color:var(--t3);margin-bottom:28px;line-height:1.7}
+.rftbtn{background:transparent;border:1px solid var(--acc);color:var(--acc);cursor:pointer;padding:13px 36px;border-radius:2px;font-family:'Jost',sans-serif;font-size:10px;font-weight:500;letter-spacing:3px;text-transform:uppercase;transition:all .3s}
+.rftbtn:hover{background:var(--acc);color:var(--bg)}
+@media print{
+  *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+  .screen,#sEtapa{display:none!important}
+  #sRel{display:block!important}
+  .rftbtn{display:none!important}
+}
+@media(max-width:560px){
+  .ebody{padding:40px 18px}
+  .rbody{padding:52px 18px 80px}
+  .rh{padding:72px 18px 60px}
+  .op{padding:11px 12px}
+}
+</style>
+</head>
+<body>
+
+<div class="screen on" id="sOpen">
+<div style="text-align:center;max-width:580px;padding:80px 28px">
+<span class="oln" data-d="200">Existem emo&ccedil;&otilde;es que voc&ecirc; sente.</span>
+<span class="oln" data-d="700">E existem mecanismos emocionais que come&ccedil;am a operar</span>
+<span class="oln acc" data-d="1200">sem que voc&ecirc; perceba.</span>
+<span class="oln" data-d="1900" style="margin-top:28px">Voc&ecirc; acha que est&aacute; apenas cansada.</span>
+<span class="oln" data-d="2300">Ansiosa. Irritada. Distante. Confusa.</span>
+<span class="oln gd acc" data-d="2900">Mas muitas vezes&hellip;<br>seu sistema emocional inteiro j&aacute; assumiu o controle.</span>
+<span class="oln" data-d="3700" style="margin-top:24px">Esse mapa foi criado para revelar como voc&ecirc; opera emocionalmente</span>
+<span class="oln" data-d="4100">quando vulnerabilidade, press&atilde;o, rejei&ccedil;&atilde;o ou conex&atilde;o entram em cena.</span>
+<span class="oln acc" data-d="4600">N&atilde;o para te definir. Para mostrar o que est&aacute; custando silenciosamente.</span>
+<button class="obtn" data-d="5200" onclick="irTrans(0)">Come&ccedil;ar meu mapa emocional</button>
+</div>
+</div>
+
+<div class="screen" id="sTrans0"><div class="trans">
+<p class="trans-txt">&ldquo;Nem tudo que voc&ecirc; sente&hellip;<br>nasceu no presente.&rdquo;</p>
+<button class="trans-btn" onclick="irEtapa(1)">continuar</button>
+</div></div>
+
+<div class="screen" id="sTrans1"><div class="trans">
+<p class="trans-txt">&ldquo;Algumas pessoas aprendem a sobreviver emocionalmente cedo demais.<br><br>E com o tempo&hellip; isso come&ccedil;a a parecer personalidade.&rdquo;</p>
+<button class="trans-btn" onclick="irEtapa(2)">continuar</button>
+</div></div>
+
+<div class="screen" id="sTrans2"><div class="trans">
+<p class="trans-txt">&ldquo;O corpo continua reagindo&hellip;<br>mesmo quando a mente tenta seguir.&rdquo;</p>
+<button class="trans-btn" onclick="irEtapa(3)">continuar</button>
+</div></div>
+
+<div class="screen" id="sTrans3"><div class="trans">
+<p class="trans-txt">&ldquo;&Agrave;s vezes o cansa&ccedil;o n&atilde;o vem da rotina.<br><br>Vem da necessidade constante de se proteger emocionalmente.&rdquo;</p>
+<button class="trans-btn" onclick="irEtapa(4)">continuar</button>
+</div></div>
+
+<div class="screen" id="sTrans4"><div class="trans">
+<p class="trans-txt">&ldquo;E por tr&aacute;s de tudo isso&hellip;<br><br>geralmente existe uma necessidade emocional silenciosa<br>que nunca foi nomeada.&rdquo;</p>
+<button class="trans-btn" onclick="irEtapa(5)">continuar</button>
+</div></div>
+
+<div id="sEtapa">
+<div class="eprog"><div class="eprog-f" id="pFill"></div></div>
+<div class="ebody" id="eBody"></div>
+</div>
+
+<div class="screen" id="sCap"><div id="capBody" style="text-align:center;width:100%;max-width:520px">
+<h2 class="caph">Seu mapa emocional<br><em>est&aacute; pronto.</em></h2>
+<p class="caps">Antes de revelar sua leitura&hellip;<br>me diga seu nome.</p>
+<input class="campo" id="fNome" placeholder="Seu nome" type="text">
+<button class="capbtn" onclick="gerarRel()">Ver meu mapa emocional</button>
+</div></div>
+
+<div id="sRel">
+<div class="rh">
+<p class="rtag">Mapa Emocional &mdash; Leitura Completa</p>
+<h1 class="rhh">Como voc&ecirc;<br><em>opera.</em></h1>
+<p class="rnome" id="rNome"></p>
+</div>
+<div class="rbody" id="rBody"></div>
+<div class="rft">
+<h3 class="rfth">O mapa revela o padr&atilde;o.<br>A <em>Sess&atilde;o Pocket</em> acessa a raiz.</h3>
+<p class="rfts">O que voc&ecirc; acabou de ver &eacute; a arquitetura emocional que organiza sua vida.<br>A sess&atilde;o entra exatamente onde o mapa aponta.</p>
+<button class="rftbtn" onclick="salvarPDF()">Salvar meu relat&oacute;rio</button>
+</div>
+</div>
+
+<script>
+var R={e1:[],e2:[],e3:[],e4:[],e5:[]};
+var nome='';
+var ET=[
+{n:'Etapa 01 de 05',h:'O que mais te desorganiza por dentro?',sub:'Existem situa&ccedil;&otilde;es que parecem pequenas por fora&hellip; mas mexem com algo muito profundo l&aacute; dentro.',k:'e1',o:[
+'Sentir que estou sozinha mesmo rodeada de gente',
+'N&atilde;o saber o que o outro realmente sente por mim',
+'Perceber que preciso de algu&eacute;m',
+'Sentir que perdi o controle',
+'Sentir o outro distante ou frio comigo',
+'Perceber que estou mais envolvida do que ele',
+'Sentir que posso ser trocada',
+'Precisar pedir carinho, aten&ccedil;&atilde;o ou valida&ccedil;&atilde;o',
+'Sentir que ningu&eacute;m me v&ecirc; de verdade',
+'N&atilde;o conseguir prever o que o outro vai fazer',
+'Sentir que estou carregando tudo nas costas',
+'Sentir que estou sendo ignorada',
+'Sentir rejei&ccedil;&atilde;o, mesmo que em sil&ecirc;ncio',
+'Ter que mostrar que estou precisando de algu&eacute;m',
+'Sentir que n&atilde;o sou prioridade para ningu&eacute;m',
+'Perceber que dependo de algu&eacute;m emocionalmente',
+'Achar que estou exagerando no que sinto',
+'Sentir que estou perdendo espa&ccedil;o ou import&acirc;ncia',
+'N&atilde;o conseguir relaxar perto de algu&eacute;m',
+'Perceber que estou esperando demais de algu&eacute;m'
+]},
+{n:'Etapa 02 de 05',h:'O que acontece dentro de voc&ecirc; quando isso acontece?',sub:'Mesmo quando por fora voc&ecirc; parece normal&hellip; por dentro j&aacute; pode estar acontecendo muita coisa.',k:'e2',o:[
+'Meu corpo fica tenso e em alerta',
+'Come&ccedil;o a prestar aten&ccedil;&atilde;o em tudo que a pessoa faz',
+'Fico tentando adivinhar o que vai acontecer',
+'Sinto vergonha de precisar de algu&eacute;m',
+'Fico brava comigo mesma por sentir o que sinto',
+'Tento me convencer de que n&atilde;o &eacute; grande coisa',
+'Fico indo e voltando &mdash; quero me aproximar, mas me afasto',
+'Sinto que preciso retomar o controle',
+'Fico de olho em tudo, tentando n&atilde;o ser pega de surpresa',
+'Tento parecer que n&atilde;o estou t&atilde;o afetada quanto estou',
+'Me torno mais fria e distante',
+'Fico com dificuldade de estar presente no momento',
+'Minha cabe&ccedil;a come&ccedil;a a criar hist&oacute;rias e cen&aacute;rios',
+'Me sinto esgotada muito r&aacute;pido',
+'Me fecho antes de algu&eacute;m me machucar',
+'Come&ccedil;o a analisar tudo o que acontece',
+'Sinto vontade de sumir',
+'Fico preocupada com o que os outros est&atilde;o achando de mim',
+'Me torno muito sens&iacute;vel a pequenas mudan&ccedil;as',
+'Meu corpo nunca parece descansar de verdade'
+]},
+{n:'Etapa 03 de 05',h:'O que voc&ecirc; faz para tentar se proteger?',sub:'Muitas vezes&hellip; o jeito que encontramos de nos proteger &eacute; o mesmo que nos afasta do que mais queremos.',k:'e3',o:[
+'Tento controlar o que vai acontecer',
+'Me afasto antes de criar um v&iacute;nculo forte',
+'Entro em modo de resolver tudo, como se fosse uma m&aacute;quina',
+'Tento parecer forte o tempo inteiro',
+'Fico buscando aprova&ccedil;&atilde;o sem perceber',
+'Testo a outra pessoa para ver como ela reage',
+'Me torno mais racional do que emocional',
+'Prefiro agradar a me posicionar',
+'Fico quieta com o que estou sentindo',
+'Ataco antes de me sentir fraca',
+'Tento dar conta de tudo sozinha',
+'Fico muito dispon&iacute;vel para os outros',
+'Finjo que n&atilde;o preciso de ningu&eacute;m',
+'Me endure&ccedil;o por dentro',
+'Tento prever tudo para evitar dor',
+'Vou desaparecendo aos poucos sem perceber',
+'Me adapto demais para n&atilde;o ser rejeitada',
+'Escondo que preciso de alguma coisa',
+'Fa&ccedil;o tudo sozinha mesmo estando exausta',
+'Transformo o que sinto em produ&ccedil;&atilde;o ou entrega'
+]},
+{n:'Etapa 04 de 05',h:'O que isso est&aacute; custando?',sub:'Algumas formas de se proteger funcionam t&atilde;o bem&hellip; que a gente s&oacute; percebe o pre&ccedil;o muito tempo depois.',k:'e4',o:[
+'Minha capacidade de relaxar de verdade',
+'A leveza que eu tinha antes',
+'A espontaneidade que eu perdi',
+'A confian&ccedil;a que eu tinha nas pessoas',
+'Minha capacidade de permanecer conectada',
+'Minha energia',
+'A sensa&ccedil;&atilde;o de me sentir segura por dentro',
+'Minha capacidade de receber cuidado',
+'Minha presen&ccedil;a no momento',
+'Minha paz',
+'Minha capacidade de confiar sem ficar de olho em tudo',
+'Conseguir descansar perto de algu&eacute;m',
+'A sensa&ccedil;&atilde;o de que tenho um lugar no mundo',
+'Minha conex&atilde;o comigo mesma',
+'Me sentir acolhida',
+'Conseguir me abrir sem medo',
+'A sensa&ccedil;&atilde;o de intimidade real',
+'Conseguir existir sem estar me defendendo o tempo todo',
+'Conseguir sonhar sem sentir culpa',
+'A coragem de querer mais',
+'A conex&atilde;o com os sonhos que um dia tive para mim',
+'A sensa&ccedil;&atilde;o de estar vivendo de verdade'
+]},
+{n:'Etapa 05 de 05',h:'O que voc&ecirc; mais deseja&hellip; mas quase nunca admite?',sub:'Por baixo de tudo &mdash; do controle, da for&ccedil;a, da independ&ecirc;ncia &mdash; geralmente existe uma necessidade que a gente nunca coloca em palavras.',k:'e5',o:[
+'Conseguir descansar de verdade',
+'Me sentir segura sem precisar controlar tudo',
+'Conseguir me aproximar sem entrar em alerta',
+'Poder precisar de algu&eacute;m sem sentir vergonha',
+'Me sentir escolhida sem precisar provar que mere&ccedil;o',
+'Ser cuidada de verdade',
+'Conseguir confiar sem ficar de olho em tudo',
+'N&atilde;o precisar carregar tudo sozinha',
+'Conseguir estar presente sem me defender',
+'Me sentir segura perto de algu&eacute;m',
+'N&atilde;o transformar tudo em sobreviv&ecirc;ncia',
+'Conseguir receber sem desconforto',
+'Conseguir relaxar dentro da minha pr&oacute;pria vida',
+'N&atilde;o precisar parecer forte o tempo inteiro',
+'Existir sem ter medo de ser rejeitada',
+'Me conectar com algu&eacute;m sem deixar de ser eu',
+'N&atilde;o precisar controlar tudo para me sentir bem',
+'Sentir paz de verdade, pela primeira vez em muito tempo',
+'Voltar a sentir que minha vida ainda pode ser minha',
+'Me reconectar com os sonhos que fui deixando para tr&aacute;s',
+'Conseguir viver al&eacute;m da obriga&ccedil;&atilde;o e da sobreviv&ecirc;ncia'
+]}
+];
+
+function scr(id){
+  document.querySelectorAll('.screen').forEach(function(e){e.classList.remove('on');});
+  document.getElementById('sEtapa').classList.remove('on');
+  document.getElementById('sEtapa').style.display='none';
+  document.getElementById('sRel').classList.remove('on');
+  document.getElementById('sRel').style.display='none';
+  var el=document.getElementById(id);
+  if(el){el.classList.add('on');}
+  window.scrollTo(0,0);
+}
+function irTrans(n){scr('sTrans'+n);}
+function irEtapa(n){
+  document.querySelectorAll('.screen').forEach(function(e){e.classList.remove('on');});
+  var se=document.getElementById('sEtapa');
+  se.style.display='flex';se.classList.add('on');
+  rEt(n);window.scrollTo(0,0);
+}
+function rEt(n){
+  var e=ET[n-1];
+  document.getElementById('pFill').style.width=(n/5*100)+'%';
+  var sel=R[e.k];
+  var h='<p class="enum">'+e.n+'</p><h2 class="eh">'+e.h+'</h2><p class="esub">'+e.sub+'</p><div class="ops">';
+  e.o.forEach(function(op,i){
+    var s=sel.indexOf(i)>-1?'sel':'';
+    h+='<div class="op '+s+'" data-k="'+e.k+'" data-i="'+i+'" onclick="togEl(this)"><div class="opb">&#10003;</div><span class="opt">'+op+'</span></div>';
+  });
+  h+='</div><div class="enav">';
+  if(n>1){h+='<button class="ebk" onclick="irEtapa('+(n-1)+')">&#8592; Anterior</button>';}else{h+='<span></span>';}
+  if(n<5){h+='<button class="enxt" onclick="irTrans('+n+')">Pr&oacute;xima &#8594;</button>';}
+  else{h+='<button class="enxt" onclick="irCap()">Ver meu mapa &#8594;</button>';}
+  h+='</div>';
+  document.getElementById('eBody').innerHTML=h;
+}
+function togEl(el){
+  var k=el.getAttribute('data-k');
+  var i=parseInt(el.getAttribute('data-i'));
+  var idx=R[k].indexOf(i);
+  if(idx>-1){R[k].splice(idx,1);}else{R[k].push(i);}
+  el.classList.toggle('sel');
+}
+function irCap(){scr('sCap');}
+function gerarRel(){
+  nome=document.getElementById('fNome').value.trim()||'Voc\u00ea';
+  document.getElementById('rNome').textContent=nome.toUpperCase();
+  document.getElementById('rBody').innerHTML=buildRel();
+  document.querySelectorAll('.screen').forEach(function(e){e.classList.remove('on');});
+  var sr=document.getElementById('sRel');
+  sr.style.display='flex';sr.classList.add('on');
+  window.scrollTo(0,0);
+}
+function has(arr,i){return arr.indexOf(i)>-1;}
+function buildRel(){
+  var e1=R.e1,e2=R.e2,e3=R.e3,e4=R.e4,e5=R.e5;
+  var ctrl=has(e3,0)||has(e3,14)||has(e1,3);
+  var hiper=has(e2,1)||has(e2,8)||has(e2,18);
+  var autosuf=has(e3,1)||has(e3,12)||has(e3,10);
+  var sust=has(e3,10)||has(e3,18)||has(e1,10);
+  var perf=has(e3,2)||has(e3,3)||has(e3,19);
+  var solid=has(e1,0)||has(e1,8)||has(e1,11);
+  var sonhos=has(e4,19)||has(e4,20)||has(e4,21);
+  var descanso=has(e5,0)||has(e5,12);
+  var vergonha=has(e2,3)||has(e2,4);
+  var racion=has(e2,5)||has(e3,6);
+  var espera=has(e5,18)||has(e5,19)||has(e5,20);
+  var h='';
+
+  h+='<div class="rbloco"><p class="rbtag">O que ativa seu sistema</p>';
+  h+='<h2 class="rbh">Onde tudo<br><em>come&ccedil;a.</em></h2>';
+  if(solid){
+    h+='<p class="rp">H&aacute; algo que voc&ecirc; provavelmente conhece muito bem. N&atilde;o &eacute; a solid&atilde;o de estar sozinha num quarto. &Eacute; a solid&atilde;o de estar no meio de gente &mdash; e ainda assim sentir que ningu&eacute;m realmente est&aacute; presente para voc&ecirc;.</p>';
+    h+='<p class="rp">Essa sensa&ccedil;&atilde;o n&atilde;o tem nome &oacute;bvio. N&atilde;o tem forma f&aacute;cil de explicar. E talvez por isso voc&ecirc; nunca tenha conseguido nomear exatamente o que doi.</p>';
+    h+='<p class="rp">Mas ela ativa algo muito profundo. Algo que n&atilde;o come&ccedil;ou agora.</p>';
+  }else{
+    h+='<p class="rp">Existem situa&ccedil;&otilde;es que parecem comuns por fora. E que por dentro ativam algo que vai muito al&eacute;m do momento presente.</p>';
+    h+='<p class="rp">N&atilde;o &eacute; exagero. N&atilde;o &eacute; sensibilidade excessiva. &Eacute; um sistema emocional que aprendeu &mdash; muito antes de voc&ecirc; perceber &mdash; a reconhecer certas freq&uuml;&ecirc;ncias. E a reagir antes mesmo que a mente processe.</p>';
+  }
+  h+='<div class="rq">&ldquo;N&atilde;o &eacute; o que acontece que desorganiza.<br><br>&Eacute; o que aquilo ativa dentro de voc&ecirc;&hellip;<br>que j&aacute; existia muito antes.&rdquo;</div></div>';
+
+  h+='<div class="rdiv"></div><div class="rresp">&ldquo;Talvez voc&ecirc; esteja cansada&hellip;<br>h&aacute; mais tempo do que percebe.&rdquo;</div><div class="rdiv"></div>';
+
+  h+='<div class="rbloco"><p class="rbtag">Como seu sistema reage</p>';
+  h+='<h2 class="rbh">O que acontece<br><em>antes de voc&ecirc; perceber.</em></h2>';
+  if(hiper){
+    h+='<p class="rp">Seu corpo provavelmente entra em estado de alerta antes da sua mente. Ele come&ccedil;a a monitorar. A captar sinais. A antecipar o que pode vir.</p>';
+    h+='<p class="rp">N&atilde;o porque voc&ecirc; seja ansiosa por escolha. Mas porque em algum momento &mdash; talvez cedo demais &mdash; ficar atenta foi a forma mais segura de n&atilde;o ser surpreendida pela dor.</p>';
+    h+='<p class="rp">Ent&atilde;o o sistema aprendeu. E continua funcionando assim. Mesmo quando n&atilde;o h&aacute; mais amea&ccedil;a real. Mesmo quando tudo est&aacute; bem. E o mais exaustivo n&atilde;o &eacute; o perigo. &Eacute; ter que continuar vigilante dentro de uma vida que, por fora, j&aacute; est&aacute; resolvida.</p>';
+  }else if(racion){
+    h+='<p class="rp">Quando algo ativa seu sistema, a primeira resposta costuma ser racional. Voc&ecirc; analisa. Tenta entender. Coloca l&oacute;gica no que est&aacute; sentindo.</p>';
+    h+='<p class="rp">E isso funciona. Voc&ecirc; continua. Voc&ecirc; resolve. Mas por baixo da racionaliza&ccedil;&atilde;o existe algo que a l&oacute;gica n&atilde;o consegue alcan&ccedil;ar. Uma emo&ccedil;&atilde;o que continua l&aacute;. Esperando. Silenciosa.</p>';
+  }else{
+    h+='<p class="rp">Quando algo ativa seu sistema emocional, a rea&ccedil;&atilde;o acontece antes da decis&atilde;o consciente. O corpo j&aacute; sabe. J&aacute; reagiu. E a mente chega depois, tentando entender o que aconteceu.</p>';
+  }
+  if(vergonha){
+    h+='<p class="rp">E talvez uma das coisas mais pesadas seja a vergonha de precisar. A sensa&ccedil;&atilde;o de que ter necessidade emocional &eacute; demais. De que sentir vulnerabilidade &eacute; uma falha. Ent&atilde;o voc&ecirc; aprende a esconder. N&atilde;o dos outros apenas. De si mesma.</p>';
+  }
+  h+='<div class="rq">&ldquo;Provavelmente poucas pessoas percebem o quanto seu sistema interno vive em esfor&ccedil;o constante.<br><br>Porque externamente voc&ecirc; parece funcionar.&rdquo;</div></div>';
+
+  h+='<div class="rdiv"></div>';
+
+  h+='<div class="rbloco"><p class="rbtag">Seus mecanismos de prote&ccedil;&atilde;o</p>';
+  h+='<h2 class="rbh">O que protege voc&ecirc;<br><em>e o que isso custa.</em></h2>';
+  if(autosuf){
+    h+='<p class="rp">H&aacute; algo que voc&ecirc; provavelmente faz muito bem: funcionar sozinha. Resolver. N&atilde;o depender.</p>';
+    h+='<p class="rp">E talvez o mais confuso seja o fato de uma parte sua realmente gostar dessa independ&ecirc;ncia. Porque ela trouxe for&ccedil;a. Capacidade. Liberdade. Orgulho silencioso.</p>';
+    h+='<p class="rp">S&oacute; que ao mesmo tempo&hellip; tamb&eacute;m trouxe cansa&ccedil;o. A sensa&ccedil;&atilde;o de ter que carregar tudo. Sempre. Sem que ningu&eacute;m perceba que &agrave;s vezes voc&ecirc; tamb&eacute;m precisaria de algu&eacute;m.</p>';
+    h+='<p class="rp">E com o tempo, a fazer tudo sozinha que come&ccedil;ou como adapta&ccedil;&atilde;o pode ter criado uma dist&acirc;ncia silenciosa entre voc&ecirc; e a possibilidade de realmente ser cuidada.</p>';
+  }else if(ctrl&&perf){
+    h+='<p class="rp">Voc&ecirc; provavelmente desenvolveu duas formas muito sofisticadas de se proteger: o controle e a performance.</p>';
+    h+='<p class="rp">Controlar parece produtividade. Parece for&ccedil;a. E muitas vezes &eacute; tudo isso. Mas tamb&eacute;m pode ser um sistema nervoso tentando prever tudo para n&atilde;o ser surpreendido pela dor.</p>';
+    h+='<p class="rp">E talvez o mais confuso seja que essas estrat&eacute;gias realmente funcionam. Elas trouxeram resultados. Reconhecimento. Seguran&ccedil;a. S&oacute; que ao mesmo tempo&hellip; impediram o descanso. A espontaneidade. A leveza. O prazer de simplesmente existir.</p>';
+  }else if(sust){
+    h+='<p class="rp">Existe um papel que voc&ecirc; ocupa com muita naturalidade: sustentar. Rela&ccedil;&otilde;es, ambientes, pessoas ao redor.</p>';
+    h+='<p class="rp">E talvez o mais confuso seja que parte de voc&ecirc; genuinamente ama isso. Ser necess&aacute;ria. Ser a que segura. A que resolve.</p>';
+    h+='<p class="rp">S&oacute; que sustentar tudo por tempo demais criou algo que voc&ecirc; talvez nunca tenha nomeado: a sensa&ccedil;&atilde;o de que voc&ecirc; s&oacute; existe plenamente quando est&aacute; sendo &uacute;til a algu&eacute;m. E quando ningu&eacute;m precisa de voc&ecirc;&hellip; o que sobra?</p>';
+  }else{
+    h+='<p class="rp">Voc&ecirc; desenvolveu mecanismos emocionais muito sofisticados para se proteger da dor. T&atilde;o sofisticados que a maioria das pessoas ao redor nunca percebe o quanto custa mant&ecirc;-los funcionando.</p>';
+    h+='<p class="rp">Esses mecanismos n&atilde;o s&atilde;o fraqueza. S&atilde;o adapta&ccedil;&atilde;o. Foram necess&aacute;rios. Mas h&aacute; um custo. Que ningu&eacute;m v&ecirc;. Que &agrave;s vezes nem voc&ecirc; consegue nomear.</p>';
+  }
+  h+='<div class="rq">&ldquo;Externamente parece for&ccedil;a.<br><br>Internamente muitas vezes &eacute; segurar tudo nas costas por tempo demais.&rdquo;</div></div>';
+
+  h+='<div class="rdiv"></div><div class="rresp">&ldquo;Tem mecanismos que come&ccedil;am protegendo&hellip;<br><br>e depois come&ccedil;am limitando.&rdquo;</div><div class="rdiv"></div>';
+
+  h+='<div class="rbloco"><p class="rbtag">O custo invis&iacute;vel</p>';
+  h+='<h2 class="rbh">A vida que ficou<br><em>esperando.</em></h2>';
+  h+='<p class="rp">H&aacute; um pre&ccedil;o que ningu&eacute;m calcula em voz alta. Ele n&atilde;o aparece numa conta banc&aacute;ria. N&atilde;o tem nome m&eacute;dico. N&atilde;o cria crise &oacute;bvia.</p>';
+  h+='<p class="rp">Ele aparece na dificuldade de relaxar. Na sensa&ccedil;&atilde;o de estar sempre em alerta. Na dist&acirc;ncia entre quem voc&ecirc; &eacute; por dentro e o que aparece por fora.</p>';
+  if(sust||perf){
+    h+='<p class="rp">Talvez voc&ecirc; tenha se tornado t&atilde;o boa em sustentar a vida&hellip; que quase n&atilde;o percebeu quando come&ccedil;ou a parar de habit&aacute;-la. N&atilde;o &eacute; que a vida parou. &Eacute; que voc&ecirc; foi ficando cada vez mais ocupada em mant&ecirc;-la funcionando. E cada vez menos presente dentro dela.</p>';
+  }
+  h+='<div class="rq">&ldquo;Existe um tipo de tristeza que n&atilde;o vem do caos.<br><br>Vem da adapta&ccedil;&atilde;o.<br><br>A vida continua funcionando.<br>Mas algo internamente sabe:<br>essa n&atilde;o era exatamente a vida que eu imaginei viver.&rdquo;</div>';
+  if(sonhos||espera){
+    h+='<p class="rp">Talvez exista uma vers&atilde;o sua que ficou esperando. Esperando o momento em que finalmente seria segura o suficiente para viver. Para querer. Para sonhar sem sentir que era demais.</p>';
+    h+='<p class="rp">Mas os anos passaram. E enquanto voc&ecirc; sobrevivia&hellip; a vida tamb&eacute;m passou.</p>';
+    h+='<p class="rp">Talvez parte dos seus sonhos n&atilde;o tenha morrido. Talvez apenas tenha sido colocada em espera enquanto voc&ecirc; cuidava de tudo e de todos.</p>';
+    h+='<p class="rp">E talvez o mais perigoso seja o fato de voc&ecirc; ter aprendido a continuar funcionando mesmo distante de si mesma. Com tanta compet&ecirc;ncia que as pessoas ao redor pensam: ela est&aacute; bem.</p>';
+    h+='<p class="rp">Mas existe uma diferen&ccedil;a profunda entre funcionar&hellip; e se sentir verdadeiramente viva dentro da pr&oacute;pria vida.</p>';
+  }else{
+    h+='<p class="rp">As pessoas talvez olhem para sua vida e pensem: ela est&aacute; bem. Mas existe uma diferen&ccedil;a profunda entre funcionar&hellip; e estar presente dentro da pr&oacute;pria vida.</p>';
+  }
+  h+='</div>';
+
+  h+='<div class="rdiv"></div>';
+
+  h+='<div class="rbloco"><p class="rbtag">O que existe por baixo</p>';
+  h+='<h2 class="rbh">A necessidade emocional<br><em>que nunca foi nomeada.</em></h2>';
+  h+='<p class="rp">Por tr&aacute;s de toda a estrutura que voc&ecirc; mant&eacute;m &mdash; do controle, da performance, da fazer tudo sozinha &mdash; existe algo muito simples. Que voc&ecirc; raramente admite em voz alta. Talvez nem para si mesma.</p>';
+  if(descanso){
+    h+='<p class="rp">Descansar. N&atilde;o apenas fisicamente. Descansar emocionalmente. Conseguir parar sem sentir que algo vai desmoronar. Conseguir existir sem estar sustentando tudo ao mesmo tempo.</p>';
+  }
+  if(has(e5,3)){
+    h+='<p class="rp">Poder precisar sem sentir vergonha. Ter necessidade sem sentir que isso &eacute; demais. Pedir sem a sensa&ccedil;&atilde;o de que voc&ecirc; est&aacute; incomodando.</p>';
+  }
+  if(has(e5,4)){
+    h+='<p class="rp">Me sentir escolhida sem precisar provar valor. N&atilde;o porque foi &uacute;til. N&atilde;o porque resolveu. Mas porque &eacute;. Simplesmente porque existe. Essa talvez seja uma das necessidades mais silenciosas &mdash; e mais raramente atendidas &mdash; que existem.</p>';
+  }
+  if(has(e5,15)){
+    h+='<p class="rp">Conseguir se conectar emocionalmente sem desaparecer de si mesma. Estar presente numa rela&ccedil;&atilde;o sem perder o fio de quem &eacute;.</p>';
+  }
+  h+='<div class="rq">&ldquo;Voc&ecirc; n&atilde;o est&aacute; quebrada.<br><br>Voc&ecirc; est&aacute; adaptada &agrave; sobreviv&ecirc;ncia emocional.<br><br>Existe uma diferen&ccedil;a enorme entre as duas coisas.&rdquo;</div></div>';
+
+  h+='<div class="rdiv"></div><div class="rresp">&ldquo;Talvez exista uma vers&atilde;o sua que ficou esperando.<br><br>Esperando que ficasse seguro o suficiente<br>para finalmente viver.&rdquo;</div><div class="rdiv"></div>';
+
+  h+='<div class="rbloco"><p class="rbtag">Leitura final</p>';
+  h+='<h2 class="rbh"><em>O que seu mapa revela.</em></h2>';
+  h+='<p class="rp">Talvez o mais cansativo n&atilde;o tenha sido a dor.</p>';
+  h+='<p class="rp">Mas o fato de voc&ecirc; precisar sobreviver emocionalmente por tanto tempo.</p>';
+  h+='<p class="rp">E talvez exista uma parte sua que j&aacute; esteja cansada de funcionar. Cansada de prever. Cansada de controlar. Cansada de sustentar. Cansada de sobreviver.</p>';
+  h+='<p class="rp">Cansada de existir distante de si mesma.</p>';
+  h+='<div class="rq">&ldquo;Talvez exista uma vers&atilde;o sua que ficou esperando.<br><br>Esperando o momento em que finalmente seria segura o suficiente para viver.<br><br>Mas os anos passaram.<br><br>E enquanto voc&ecirc; sobrevivia&hellip;<br>a vida tamb&eacute;m passou.&rdquo;</div>';
+  h+='<p class="rp">Seu mapa emocional n&atilde;o revela fraqueza.</p>';
+  h+='<p class="rp">Revela adapta&ccedil;&atilde;o.</p>';
+  h+='<p class="rp">E talvez pela primeira vez&hellip; voc&ecirc; esteja come&ccedil;ando a enxergar o custo invis&iacute;vel dela.</p>';
+  h+='<p class="rp" style="margin-top:28px;font-family:Cormorant Garamond,serif;font-size:clamp(16px,2.5vw,22px);font-style:italic;color:var(--t)">Existe uma diferen&ccedil;a entre a vida que voc&ecirc; sustenta&hellip;<br>e a vida que um dia imaginou viver.<br><br>Talvez seja hora de olhar para essa diferen&ccedil;a.</p>';
+  h+='</div>';
+  return h;
+}
+function salvarPDF(){
+  document.querySelectorAll('.screen').forEach(function(e){e.classList.remove('on');});
+  setTimeout(window.print,300);
+}
+window.addEventListener('load',function(){
+  document.querySelectorAll('[data-d]').forEach(function(el){
+    var d=parseInt(el.getAttribute('data-d'));
+    setTimeout(function(){el.classList.add('vis');},d);
+  });
+});
+</script>
+</body>
+</html>
